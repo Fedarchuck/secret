@@ -1,0 +1,263 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d0f16;
+  --bg-elevated: #151925;
+  --surface: #1a1f2c;
+  --surface-raised: #222838;
+  --surface-input: #121722;
+  --line: #30384b;
+  --line-strong: #4c5870;
+  --text: #f4f2ed;
+  --text-muted: #a6afbf;
+  --text-faint: #727c90;
+  --gold: #d8ad63;
+  --gold-strong: #f1c878;
+  --gold-ink: #1b150a;
+  --cue: #ed6a58;
+  --indigo: #7e85df;
+  --lamp: #e7d9b8;
+  --green: #61c99a;
+  --red: #ef7373;
+  --red-ink: #300e12;
+  --blue: #8cadff;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-raised: 0 18px 42px rgb(0 0 0 / 22%);
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+}
+
+button,
+select,
+input { font: inherit; }
+
+button {
+  min-height: 42px;
+  padding: 10px 14px;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: #2a3244;
+  border-color: var(--line-strong);
+}
+
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { cursor: not-allowed; opacity: .46; }
+button:focus-visible,
+select:focus-visible,
+input:focus-visible { outline: 3px solid rgb(216 173 99 / 45%); outline-offset: 2px; }
+
+button.primary {
+  color: var(--gold-ink);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--gold-strong);
+  border-color: var(--gold-strong);
+}
+
+.secondaryButton { background: transparent; }
+.subtleButton { color: var(--text-muted); background: transparent; border-color: transparent; }
+.subtleButton:hover:not(:disabled) { color: var(--text); background: rgb(255 255 255 / 5%); border-color: transparent; }
+
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface-input);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+main {
+  width: min(760px, calc(100% - 32px));
+  margin: 40px auto;
+  padding: 30px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+h1,
+h2,
+h3,
+p { margin-top: 0; }
+
+h1 {
+  margin-bottom: 10px;
+  font-size: clamp(30px, 5vw, 44px);
+  font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+
+h2 { margin-bottom: 0; font-size: 22px; letter-spacing: -.035em; }
+.subtitle,
+.screenHeading p,
+.settingsDescription { color: var(--text-muted); line-height: 1.6; }
+.eyebrow { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+
+label,
+.label { color: var(--text); font-size: 14px; font-weight: 750; }
+.row,
+.controls { display: flex; flex-wrap: wrap; gap: 10px; }
+section { margin: 24px 0; }
+
+.hostScreen { max-width: 880px; }
+.screenTopbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 54px;
+}
+
+.brandLockup { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: .09em; }
+.brandLockupCompact { font-size: 11px; }
+.brandMark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: var(--gold-strong);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: -.05em;
+  background: #292315;
+  border: 1px solid #725b31;
+  border-radius: 50%;
+}
+
+.screenMode,
+.settingsBadge,
+.microphoneState {
+  color: var(--text-faint);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.backButton { min-height: 34px; padding: 6px 10px; background: transparent; }
+.screenHeading { max-width: 570px; margin-bottom: 34px; }
+.screenHeading p { max-width: 540px; margin-bottom: 0; }
+
+.microphoneSettings {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.settingsSectionHeader,
+.microphoneSettingHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settingsSectionHeader h2 { margin-top: 6px; }
+.settingsDescription { margin-bottom: 6px; font-size: 14px; }
+.settingsBadge { padding: 7px 8px; color: var(--blue); background: rgb(140 173 255 / 10%); border: 1px solid rgb(140 173 255 / 20%); border-radius: 99px; }
+
+.microphoneSetting {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.microphoneState { padding: 5px 7px; background: rgb(255 255 255 / 4%); border-radius: 99px; }
+.microphoneStateReady { color: var(--green); background: rgb(97 201 154 / 10%); }
+.meter {
+  height: 8px;
+  overflow: hidden;
+  background: #0b0e15;
+  border: 1px solid #283143;
+  border-radius: 99px;
+}
+.meterFill { height: 100%; background: var(--green); border-radius: inherit; transition: width 80ms linear; }
+.percentage { color: var(--text-faint); font-size: 12px; }
+.refreshDevicesButton { justify-self: start; }
+.microphoneStatus {
+  min-height: 42px;
+  margin: 4px 0 0;
+  padding: 11px 13px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  background: rgb(140 173 255 / 7%);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.activeFilter { color: var(--gold-ink); background: var(--gold); border-color: var(--gold); }
+.status,
+.selectedSongState { padding: 12px; color: var(--text-muted); background: rgb(140 173 255 / 7%); border-left: 3px solid var(--blue); }
+.path,
+.fileName,
+.emptyRecording,
+.songListItem span,
+.roundCard > span,
+.songDetails p { color: var(--text-muted); font-size: 13px; }
+.path { overflow-wrap: anywhere; }
+
+.microphoneCard,
+.songDetails,
+.roundCard,
+.roundEditor,
+.resultRecordings > div {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.songList,
+.roundQueue,
+.resultRecordings { display: grid; gap: 10px; }
+.songListItem { display: grid; gap: 3px; width: 100%; min-height: 0; text-align: left; background: var(--surface); }
+.songListItem.selectedSong { border-color: var(--gold); box-shadow: inset 3px 0 var(--gold); }
+.songDetails dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
+.songDetails dd { margin: 0; }
+.roundEditor { display: grid; gap: 12px; }
+.startGame { padding-top: 24px; border-top: 1px solid var(--line); }
+.startGame button { width: 100%; min-height: 52px; }
+.roundRunning { width: min(1100px, calc(100% - 32px)); }
+.hostTimingVideo,
+.videoHidden { display: none; }
+.gameVideo,
+.videoPreview { display: block; width: 100%; max-height: 70vh; margin-top: 12px; background: #000; }
+.recordingPanel { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px; background: rgb(239 115 115 / 8%); border: 1px solid rgb(239 115 115 / 25%); border-left: 3px solid var(--red); border-radius: var(--radius-sm); }
+.recordingPanel strong { color: var(--red); }
+.nowPlaying { color: var(--green); font-weight: 750; }
+.recordingTrack { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+audio { width: 100%; margin-top: 12px; }
+
+@media (max-width: 620px) {
+  main { width: min(100% - 20px, 760px); margin: 10px auto; padding: 22px; border-radius: var(--radius-md); }
+  .screenTopbar { margin-bottom: 38px; }
+  .screenMode { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

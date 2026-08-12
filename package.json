@@ -1,0 +1,58 @@
+{
+  "name": "podstavnoe-karaoke",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local audio proof of concept for Podstavnoe Karaoke",
+  "main": "dist-electron/electron/main.js",
+  "scripts": {
+    "dev:vite": "vite",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "dev:electron": "npm run build:electron && electron .",
+    "dev:electron:watch": "nodemon --watch electron --watch shared --ext ts --delay 250ms --exec \"npm run dev:electron\"",
+    "dev": "concurrently -k \"npm:dev:vite\" \"npm:dev:electron:watch\"",
+    "build": "npm run build:electron && vite build",
+    "test:display": "npm run build:electron && node --test tests/display-settings.test.cjs",
+    "test:display:integration": "electron tests/display-bounds.integration.cjs",
+    "test:electron-api": "node tests/electron-api.integration.cjs",
+    "start": "electron .",
+    "dist": "npm run build && electron-builder --win"
+  },
+  "build": {
+    "appId": "ru.podstavnoe-karaoke.app",
+    "productName": "Подставное караоке",
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "content",
+        "to": "content"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "^5.3.0",
+    "@fontsource-variable/sofia-sans-condensed": "^5.3.0",
+    "electron": "^43.3.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "concurrently": "^10.0.4",
+    "electron-builder": "^26.15.3",
+    "nodemon": "^3.1.14",
+    "playwright": "^1.62.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.1",
+    "wait-on": "^9.1.0"
+  }
+}

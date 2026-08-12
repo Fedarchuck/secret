@@ -1,0 +1,13 @@
+{
+  "id": "song-002",
+  "title": "Тестовая песня — Дуэт",
+  "artist": "Технический каталог",
+  "modes": [2],
+  "duration": 205,
+  "segments": {
+    "2": [
+      { "microphone": 1, "start": 0, "end": 20 },
+      { "microphone": 2, "start": 20, "end": 30 }
+    ]
+  }
+}

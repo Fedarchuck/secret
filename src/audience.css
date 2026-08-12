@@ -1,0 +1,38 @@
+:root,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: white;
+  background: #050505;
+  font-family: system-ui, sans-serif;
+}
+
+.audienceVideo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+}
+
+.audienceMessage {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: 32px;
+  text-align: center;
+}
+
+.audienceMessage h1 {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 72px);
+}
+
+.audienceMessage p,
+.audienceMessage span {
+  color: #c9c9c9;
+  font-size: clamp(18px, 3vw, 32px);
+}

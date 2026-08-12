@@ -1,0 +1,14 @@
+{
+  "id": "song-001",
+  "title": "Тестовая песня — Соло",
+  "artist": "Технический каталог",
+  "modes": [1],
+  "duration": 15,
+  "chorusStart": 8,
+  "chorusEnd": 12,
+  "segments": {
+    "1": [
+      { "microphone": 1, "start": 0, "end": 15 }
+    ]
+  }
+}

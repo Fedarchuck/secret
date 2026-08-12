@@ -1,0 +1,206 @@
+@font-face {
+  font-family: "Dudka";
+  src: url("../design/fonts/Dudka Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat Home";
+  src: url("../design/fonts/Montserrat-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+.home {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #170d20;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.homeStage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1804px;
+  height: 1015px;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+}
+
+.homeStage > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.homeBackground {
+  inset: 0;
+  width: 1804px;
+  height: 1015px;
+}
+
+.homeStrokesDark {
+  top: 0;
+  left: 265px;
+  width: 1260px;
+  height: 525px;
+}
+
+.homeStrokesLight {
+  top: 416px;
+  left: 255px;
+  width: 1550px;
+  height: 598px;
+}
+
+.homeMicrophone {
+  top: 105px;
+  left: 820px;
+  width: 984px;
+  height: 1015px;
+  transition: transform 220ms ease-out;
+}
+
+.homeMicrophoneHover {
+  position: absolute;
+  z-index: 1;
+  top: 130px;
+  left: 1240px;
+  width: 420px;
+  height: 850px;
+}
+
+.homeMicrophoneHover:hover + .homeMicrophone {
+  transform: translateY(-18px);
+}
+
+.homeLogo {
+  top: 16px;
+  left: -1px;
+  width: 409px;
+  height: 230px;
+}
+
+.home .homeStart,
+.home .homeAction {
+  position: absolute;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.home .homeStart:hover:not(:disabled),
+.home .homeAction:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  opacity: 0.72;
+  transform: none;
+}
+
+.home .homeStart:active:not(:disabled),
+.home .homeAction:active:not(:disabled) {
+  opacity: 0.56;
+  transform: none;
+}
+
+.home .homeStart:focus-visible,
+.home .homeAction:focus-visible {
+  outline: 5px solid rgb(46 25 64 / 45%);
+  outline-offset: 10px;
+}
+
+.home .homeStart {
+  top: 274px;
+  left: 101px;
+  width: 634px;
+  height: 300px;
+  color: #2e1940;
+}
+
+.homeStartTop,
+.homeStartBottom {
+  position: absolute;
+  left: 0;
+  font-family: "Dudka", serif;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.homeStartTop {
+  top: 0;
+  font-size: 103.1px;
+}
+
+.homeStartBottom {
+  top: 94px;
+  font-size: 276.5px;
+}
+
+.home .homeAction {
+  color: #000;
+}
+
+.homeActionSettings {
+  top: 670px;
+  left: 101px;
+  width: 361px;
+  height: 102px;
+}
+
+.homeActionAudience {
+  top: 807px;
+  left: 100px;
+  width: 444px;
+  height: 101px;
+}
+
+.homeActionTitle,
+.homeActionMeta {
+  position: absolute;
+  left: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.homeActionTitle {
+  top: 10px;
+  font-family: "Dudka", serif;
+  font-size: 65.7px;
+  font-weight: 400;
+}
+
+.homeActionMeta {
+  top: 75px;
+  color: #55524b;
+  font-family: "Montserrat Home", sans-serif;
+  font-size: 27.5px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeMicrophone {
+    transition: none;
+  }
+}
