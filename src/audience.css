@@ -18,6 +18,14 @@ body,
   object-fit: contain;
 }
 
+.audienceIdleVideo {
+  object-fit: cover;
+}
+
+.audienceVideoHidden {
+  display: none;
+}
+
 .audienceMessage {
   display: grid;
   place-content: center;

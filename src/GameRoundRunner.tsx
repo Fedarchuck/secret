@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameRound, GameSegment } from "./GameBuilder";
+import { resolveMicrophoneAssignments } from "../shared/microphone-devices";
+import { attachMediaDiagnostics } from "./media-diagnostics";
+import roundLogo from "../design/images/screen 1/logo 1.png";
+import roundBrush from "../design/images/screen 3/line 1 3.png";
+import "./round-runner.css";
 
 export type RoundRecording = {
   microphoneIndex: number;
@@ -28,9 +33,25 @@ const modeLabels = { 1: "Соло", 2: "Дуэт", 3: "Трио" } as const;
 const preferredMimeType = () =>
   MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
 
+const formatTime = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60)
+    .toString()
+    .padStart(2, "0")}`;
+
 const getSavedMicrophones = (): string[] => {
   try {
     const saved = JSON.parse(localStorage.getItem("podstavnoe-karaoke.microphones") ?? "[]");
+    return Array.isArray(saved)
+      ? [0, 1, 2].map((index) => (typeof saved[index] === "string" ? saved[index] : ""))
+      : ["", "", ""];
+  } catch {
+    return ["", "", ""];
+  }
+};
+
+const getSavedMicrophoneLabels = (): string[] => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("podstavnoe-karaoke.microphone-labels") ?? "[]");
     return Array.isArray(saved)
       ? [0, 1, 2].map((index) => (typeof saved[index] === "string" ? saved[index] : ""))
       : ["", "", ""];
@@ -46,6 +67,8 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
   const [activeMicrophoneIndexes, setActiveMicrophoneIndexes] = useState<number[]>([]);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [currentPlaybackTime, setCurrentPlaybackTime] = useState(0);
+  const [playbackDuration, setPlaybackDuration] = useState(round.song.duration);
+  const [needsReprepare, setNeedsReprepare] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamsRef = useRef<MediaStream[]>([]);
@@ -55,9 +78,27 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
   const nextSegmentIndexRef = useRef(0);
   const endingRef = useRef(false);
   const disposedRef = useRef(false);
+  const isRunningRef = useRef(false);
+  const sessionIdRef = useRef<string | undefined>(undefined);
+  const lastUiUpdateRef = useRef(0);
+  const microphoneLabelsRef = useRef<string[]>(getSavedMicrophoneLabels());
+  const muteTimersRef = useRef<(number | null)[]>([]);
+  const microphonePreparationRef = useRef(0);
+  const microphoneFailureHandlerRef = useRef<(index: number, reason: string) => void>(() => undefined);
 
   const cleanupStreams = useCallback(() => {
-    streamsRef.current.forEach((stream) => stream.getTracks().forEach((track) => track.stop()));
+    muteTimersRef.current.forEach((timer) => {
+      if (timer !== null) window.clearTimeout(timer);
+    });
+    muteTimersRef.current = [];
+    streamsRef.current.forEach((stream) =>
+      stream.getTracks().forEach((track) => {
+        track.onended = null;
+        track.onmute = null;
+        track.onunmute = null;
+        track.stop();
+      })
+    );
     streamsRef.current = [];
   }, []);
 
@@ -65,13 +106,12 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
     const video = videoRef.current;
     if (!video) return;
     video.pause();
-    video.removeAttribute("src");
-    video.load();
   }, []);
 
   const finishRound = useCallback(() => {
     if (endingRef.current) return;
     endingRef.current = true;
+    isRunningRef.current = false;
     videoRef.current?.pause();
     window.electronAPI.setAudienceState({
       screen: "review",
@@ -98,7 +138,147 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
       setIsRunning(false);
       onComplete(recordings.sort((first, second) => first.segmentStart - second.segmentStart));
     });
-  }, [cleanupStreams, onComplete]);
+  }, [cleanupStreams, onComplete, roundNumber, roundTotal]);
+
+  const stopForMicrophoneFailure = useCallback(
+    (microphoneIndex: number, reason: string) => {
+      if (endingRef.current || disposedRef.current) return;
+      endingRef.current = true;
+      isRunningRef.current = false;
+      videoRef.current?.pause();
+      setIsRunning(false);
+      setIsReady(false);
+      setNeedsReprepare(true);
+      setActiveMicrophoneIndexes((current) => current.filter((index) => index !== microphoneIndex));
+      setStatus(`Microphone ${microphoneIndex + 1} отключён (${reason}). Сохраняем частичную запись…`);
+
+      const activeSession = activeSessionRef.current;
+      if (activeSession?.recorder.state === "recording") {
+        activeSession.recorder.stop();
+        savedSessionsRef.current.push(activeSession);
+      }
+      activeSessionRef.current = null;
+
+      const sessions = savedSessionsRef.current.splice(0);
+      void Promise.all(sessions.map((session) => session.done)).then((recordings) => {
+        recordings.forEach((recording) => URL.revokeObjectURL(recording.url));
+        if (disposedRef.current) return;
+        cleanupStreams();
+        setStatus(
+          `Microphone ${microphoneIndex + 1} отключён (${reason}). Частичная запись сохранена. Переподключите устройство и переподготовьте раунд.`
+        );
+      });
+    },
+    [cleanupStreams]
+  );
+  microphoneFailureHandlerRef.current = stopForMicrophoneFailure;
+
+  const prepareMicrophones = useCallback(async () => {
+    const preparation = ++microphonePreparationRef.current;
+    setIsReady(false);
+    setNeedsReprepare(false);
+    setActiveMicrophoneIndexes([]);
+    setStatus("Подготавливаем микрофоны…");
+    cleanupStreams();
+
+    const openedStreams: MediaStream[] = [];
+    try {
+      const inputs = (await navigator.mediaDevices.enumerateDevices()).filter(
+        (device) => device.kind === "audioinput"
+      );
+      if (preparation !== microphonePreparationRef.current || disposedRef.current) return;
+      const assignments = resolveMicrophoneAssignments(
+        getSavedMicrophones(),
+        microphoneLabelsRef.current,
+        inputs,
+        round.mode
+      );
+      if (!assignments.ok) {
+        const messages = {
+          "missing-assignment": `назначьте Microphone 1–${round.mode} в разделе «Настройки микрофонов»`,
+          "duplicate-assignment": "для каждого канала нужно назначить отдельный микрофон",
+          "device-unavailable": "одно из назначенных устройств Windows недоступно"
+        };
+        throw new Error(messages[assignments.reason]);
+      }
+      const microphoneIds = assignments.deviceIds;
+
+      for (const [index, deviceId] of microphoneIds.entries()) {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: { exact: deviceId },
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+        openedStreams.push(stream);
+        if (preparation !== microphonePreparationRef.current || disposedRef.current) {
+          openedStreams.forEach((openedStream) =>
+            openedStream.getTracks().forEach((openedTrack) => openedTrack.stop())
+          );
+          return;
+        }
+        const track = stream.getAudioTracks()[0];
+        if (!track || track.readyState !== "live") {
+          throw new Error(`Microphone ${index + 1} не создал активную аудиодорожку`);
+        }
+
+        microphoneLabelsRef.current[index] =
+          inputs.find((input) => input.deviceId === deviceId)?.label || track.label;
+        track.onended = () => microphoneFailureHandlerRef.current(index, "поток завершён Windows");
+        track.onmute = () => {
+          console.warn("[karaoke:microphone]", { index, event: "mute", readyState: track.readyState });
+          const existingTimer = muteTimersRef.current[index];
+          if (existingTimer !== null && existingTimer !== undefined) window.clearTimeout(existingTimer);
+          muteTimersRef.current[index] = window.setTimeout(() => {
+            muteTimersRef.current[index] = null;
+            if (track.muted && track.readyState === "live") {
+              microphoneFailureHandlerRef.current(index, "сигнал отсутствует более 3 секунд");
+            }
+          }, 3_000);
+        };
+        track.onunmute = () => {
+          const timer = muteTimersRef.current[index];
+          if (timer !== null && timer !== undefined) window.clearTimeout(timer);
+          muteTimersRef.current[index] = null;
+          console.info("[karaoke:microphone]", { index, event: "unmute", readyState: track.readyState });
+        };
+      }
+
+      if (disposedRef.current) {
+        openedStreams.forEach((stream) => stream.getTracks().forEach((track) => track.stop()));
+        return;
+      }
+
+      const savedIds = getSavedMicrophones();
+      microphoneIds.forEach((deviceId, index) => {
+        savedIds[index] = deviceId;
+      });
+      localStorage.setItem("podstavnoe-karaoke.microphones", JSON.stringify(savedIds));
+      localStorage.setItem(
+        "podstavnoe-karaoke.microphone-labels",
+        JSON.stringify(microphoneLabelsRef.current)
+      );
+      streamsRef.current = openedStreams;
+      endingRef.current = false;
+      setActiveMicrophoneIndexes(openedStreams.map((_, index) => index));
+      setStatus("Всё готово. Нажмите «Начать раунд» — видео и запись запустятся одновременно.");
+      setIsReady(true);
+    } catch (error) {
+      openedStreams.forEach((stream) =>
+        stream.getTracks().forEach((track) => {
+          track.onended = null;
+          track.stop();
+        })
+      );
+      cleanupStreams();
+      if (!disposedRef.current) {
+        setNeedsReprepare(true);
+        setStatus(`Не удалось подготовить микрофоны: ${error instanceof Error ? error.message : "неизвестная ошибка"}`);
+      }
+    }
+  }, [cleanupStreams, round.mode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -106,7 +286,7 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
     const prepareRound = async () => {
       const localSongs = await window.electronAPI.listSongs();
       if (cancelled) return;
-      const currentSong = localSongs.find((song) => song.id === round.song.id && song.folder === round.song.folder);
+      const currentSong = localSongs.find((song) => song.contentId === round.song.contentId);
       if (!currentSong?.karaokeVideoUrl) {
         setStatus("У выбранной песни отсутствует karaoke.mp4. Добавьте файл в папку песни и вернитесь к сборке игры.");
         return;
@@ -116,7 +296,8 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
         screen: "intro",
         title: currentSong.title,
         artist: currentSong.artist,
-        round: { number: roundNumber, total: roundTotal }
+        round: { number: roundNumber, total: roundTotal },
+        videoUrl: currentSong.karaokeVideoUrl
       });
       const segments = currentSong.segments[String(round.mode)]?.slice().sort((first, second) => first.start - second.start);
       if (
@@ -130,65 +311,63 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
       segmentsRef.current = segments;
       nextSegmentIndexRef.current = 0;
 
-      try {
-        const permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        permissionStream.getTracks().forEach((track) => track.stop());
-        const inputs = (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === "audioinput");
-        if (cancelled) return;
-        const microphoneIds = getSavedMicrophones().slice(0, round.mode);
-
-        if (microphoneIds.some((id) => !id)) {
-          setStatus(`Назначьте Microphone 1–${round.mode} в разделе «Настройки микрофонов» перед запуском.`);
-          return;
-        }
-        if (microphoneIds.some((id) => !inputs.some((input) => input.deviceId === id))) {
-          setStatus("Одно из назначенных устройств Windows недоступно. Проверьте подключение и обновите список микрофонов.");
-          return;
-        }
-
-        const streams = await Promise.all(
-          microphoneIds.map((deviceId) =>
-            navigator.mediaDevices.getUserMedia({
-              audio: {
-                deviceId: { exact: deviceId },
-                echoCancellation: false,
-                noiseSuppression: false,
-                autoGainControl: false
-              }
-            })
-          )
-        );
-        if (cancelled) {
-          streams.forEach((stream) => stream.getTracks().forEach((track) => track.stop()));
-          return;
-        }
-        streamsRef.current = streams;
-        setActiveMicrophoneIndexes(streams.map((_, index) => index));
-        setStatus("Всё готово. Нажмите «Начать раунд» — видео и запись запустятся одновременно.");
-        setIsReady(true);
-      } catch (error) {
-        cleanupStreams();
-        setStatus(`Не удалось подготовить микрофоны: ${error instanceof Error ? error.message : "неизвестная ошибка"}`);
-      }
+      if (!cancelled) await prepareMicrophones();
     };
 
     void prepareRound();
     return () => {
       cancelled = true;
       disposedRef.current = true;
+      microphonePreparationRef.current += 1;
       endingRef.current = true;
       const activeSession = activeSessionRef.current;
-      if (activeSession?.recorder.state === "recording") activeSession.recorder.stop();
+      if (activeSession?.recorder.state === "recording") {
+        activeSession.recorder.stop();
+        void activeSession.done.finally(cleanupStreams);
+      } else {
+        cleanupStreams();
+      }
       activeSessionRef.current = null;
       releaseVideo();
-      cleanupStreams();
     };
-  }, [cleanupStreams, releaseVideo, round.mode, round.song.folder, round.song.id]);
+  }, [cleanupStreams, prepareMicrophones, releaseVideo, round.mode, round.song.contentId]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    return attachMediaDiagnostics(video, {
+      role: "host",
+      getSessionId: () => sessionIdRef.current,
+      recoverConfirmedStall: true
+    });
+  }, []);
+
+  useEffect(() => {
+    const handleDeviceChange = () => {
+      void navigator.mediaDevices.enumerateDevices().then((devices) => {
+        console.info("[karaoke:microphone]", {
+          event: "devicechange",
+          audioInputs: devices.filter((device) => device.kind === "audioinput").map((device) => ({
+            deviceId: device.deviceId,
+            label: device.label
+          })),
+          activeTracks: streamsRef.current.map((stream) => {
+            const track = stream.getAudioTracks()[0];
+            return track ? { label: track.label, readyState: track.readyState, muted: track.muted } : null;
+          })
+        });
+      });
+    };
+    navigator.mediaDevices.addEventListener("devicechange", handleDeviceChange);
+    return () => navigator.mediaDevices.removeEventListener("devicechange", handleDeviceChange);
+  }, []);
 
   const startSegment = (segment: GameSegment, segmentIndex: number) => {
     const stream = streamsRef.current[segment.microphone - 1];
-    if (!stream) {
+    const track = stream?.getAudioTracks()[0];
+    if (!stream || !track || track.readyState !== "live") {
       setStatus(`Microphone ${segment.microphone} недоступен для сегмента записи.`);
+      microphoneFailureHandlerRef.current(segment.microphone - 1, "аудиодорожка неактивна");
       return;
     }
 
@@ -222,9 +401,13 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
   };
 
   const syncSegmentToVideo = () => {
-    if (!isRunning || endingRef.current) return;
+    if (!isRunningRef.current || endingRef.current) return;
     const videoTime = videoRef.current?.currentTime ?? 0;
-    setCurrentPlaybackTime(videoTime);
+    const now = performance.now();
+    if (now - lastUiUpdateRef.current >= 250) {
+      lastUiUpdateRef.current = now;
+      setCurrentPlaybackTime(videoTime);
+    }
     const activeSession = activeSessionRef.current;
 
     if (activeSession && videoTime >= activeSession.segment.end) {
@@ -251,9 +434,12 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
     nextSegmentIndexRef.current = 0;
     video.currentTime = 0;
     setCurrentPlaybackTime(0);
+    lastUiUpdateRef.current = 0;
+    const sessionId = `${round.id}-${Date.now()}`;
+    sessionIdRef.current = sessionId;
     try {
       await video.play();
-      const sessionId = `${round.id}-${Date.now()}`;
+      isRunningRef.current = true;
       startSegment(firstSegment, 0);
       window.electronAPI.setAudienceState({
         sessionId,
@@ -264,70 +450,199 @@ export default function GameRoundRunner({ round, roundNumber, roundTotal, onRoun
         videoUrl: videoUrl ?? undefined
       });
       setIsRunning(true);
+      setNeedsReprepare(false);
       onRoundStarted();
     } catch (error: unknown) {
-      const activeSession = activeSessionRef.current;
-      if (activeSession?.recorder.state === "recording") activeSession.recorder.stop();
       activeSessionRef.current = null;
-      cleanupStreams();
+      isRunningRef.current = false;
       setIsRunning(false);
-      setIsReady(false);
       setStatus(
         `Не удалось начать видео: ${
           error instanceof Error ? error.message : "неизвестная ошибка"
-        }. Для теста используйте MP4 с H.264-видео и AAC-аудио.`
+        }. Проверьте media diagnostics; микрофоны остаются подготовленными для повторного запуска.`
       );
     }
   };
 
+  const isActivelyRecording =
+    isRunning && activeSessionRef.current?.recorder.state === "recording";
+  const isSavingRecordings =
+    isRunning && status.startsWith("Сохраняем записи");
+  const recordingMicrophoneIndex = isActivelyRecording
+    ? activeMicrophoneIndexes[0]
+    : null;
+  const progress = Math.min(
+    100,
+    Math.max(0, (currentPlaybackTime / Math.max(playbackDuration, 1)) * 100)
+  );
+  const handleLoadedMetadata = () => {
+    const duration = videoRef.current?.duration;
+    if (!duration || !Number.isFinite(duration)) return;
+    setPlaybackDuration(duration);
+    if (Math.abs(duration - round.song.duration) > 0.5) {
+      console.warn("[karaoke:media] metadata duration differs from MP4", {
+        songId: round.song.id,
+        metadataDuration: round.song.duration,
+        mediaDuration: duration
+      });
+    }
+  };
+  const handleVideoEnded = () => {
+    const duration = videoRef.current?.duration;
+    if (duration && Number.isFinite(duration)) setCurrentPlaybackTime(duration);
+    finishRound();
+  };
+
   return (
-    <main className={isRunning ? "roundRunning" : ""}>
-      {!isRunning && (
-        <>
-          <button type="button" onClick={onBack}>
-            ← К сборке игры
-          </button>
-          <h1>РАУНД {roundNumber}</h1>
-          <p className="subtitle">Заставка перед стартом песни.</p>
-          <section className="roundCard">
-            <strong>{round.song.title}</strong>
-            <span>{round.song.artist}</span>
-            <span>Режим: {modeLabels[round.mode]}</span>
-          </section>
-          <section>
-            <button type="button" className="primary" disabled={!isReady} onClick={() => void startRound()}>
-              НАЧАТЬ РАУНД
-            </button>
-          </section>
-        </>
-      )}
+    <main className={`roundHostScreen${isRunning ? " roundHostScreenRunning" : ""}`}>
+      <img className="roundHostBrush" src={roundBrush} alt="" aria-hidden="true" />
 
-      <video
-        ref={videoRef}
-        className="hostTimingVideo"
-        src={videoUrl ?? undefined}
-        muted
-        onTimeUpdate={syncSegmentToVideo}
-        onEnded={finishRound}
-      />
-
-      {isRunning && (
-        <section className="recordingPanel">
-          <strong>● Запись идёт</strong>
-          {activeMicrophoneIndexes.map((index) => (
-            <span key={index}>Microphone {index + 1} ●</span>
-          ))}
+      <header className="roundHostHeader">
+        <img className="roundHostLogo" src={roundLogo} alt="Подставное караоке" />
+        <div className="roundHostHeaderRule">
+          <span>ЭКРАН ВЕДУЩЕГО</span>
           <span>
-            {Math.floor(currentPlaybackTime / 60)}:{Math.floor(currentPlaybackTime % 60).toString().padStart(2, "0")} /{" "}
-            {Math.floor(round.song.duration / 60)}:{Math.floor(round.song.duration % 60).toString().padStart(2, "0")}
+            РАУНД {roundNumber} / {roundTotal}
           </span>
-          <button type="button" onClick={finishRound}>
-            Остановить раунд
+        </div>
+        {!isRunning && (
+          <button type="button" className="roundHostBack" onClick={onBack}>
+            <span aria-hidden="true">←</span> К сборке игры
           </button>
-        </section>
-      )}
+        )}
+      </header>
 
-      <p className="status">{status}</p>
+      <section className="roundHostIntro" aria-labelledby="round-song-title">
+        <div className="roundHostNumber" aria-hidden="true">
+          {String(roundNumber).padStart(2, "0")}
+        </div>
+        <div className="roundHostTitleBlock">
+          <span className="roundHostKicker">
+            РАУНД {roundNumber} · {modeLabels[round.mode]}
+          </span>
+          <h1 id="round-song-title">{round.song.title}</h1>
+          <p>{round.song.artist}</p>
+        </div>
+        <div className={`roundHostState${isActivelyRecording ? " roundHostStateRecording" : ""}`}>
+          <span className="roundHostStateDot" aria-hidden="true" />
+          <span>
+            {isActivelyRecording
+              ? "ИДЁТ ЗАПИСЬ"
+              : isSavingRecordings
+                ? "СОХРАНЯЕМ ЗАПИСИ"
+              : isRunning
+                ? "РАУНД ИДЁТ"
+                : isReady
+                  ? "ГОТОВО К СТАРТУ"
+                  : "ПОДГОТОВКА"}
+          </span>
+        </div>
+      </section>
+
+      <div className="roundHostWorkspace">
+        <section className="roundHostStage" aria-label="Видео текущего раунда">
+          <div className="roundHostVideoFrame">
+            <video
+              ref={videoRef}
+              className="hostTimingVideo"
+              src={videoUrl ?? undefined}
+              muted
+              preload="auto"
+              onLoadedMetadata={handleLoadedMetadata}
+              onTimeUpdate={syncSegmentToVideo}
+              onEnded={handleVideoEnded}
+            />
+            {!videoUrl && (
+              <span className="roundHostVideoWaiting">ПОДГОТАВЛИВАЕМ ВИДЕО</span>
+            )}
+            <span className="roundHostVideoIndex" aria-hidden="true">
+              {String(roundNumber).padStart(2, "0")}
+            </span>
+          </div>
+
+          <div className="roundHostTimeline">
+            <div className="roundHostTimelineMeta">
+              <span>{isRunning ? "СЕЙЧАС В ЭФИРЕ" : "ХРОНОМЕТРАЖ"}</span>
+              <strong>
+                {formatTime(currentPlaybackTime)}
+                <i>/</i>
+                {formatTime(playbackDuration)}
+              </strong>
+            </div>
+            <div
+              className="roundHostProgress"
+              role="progressbar"
+              aria-label="Ход воспроизведения"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress)}
+            >
+              <span style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        </section>
+
+        <aside className="roundHostConsole" aria-label="Состояние раунда">
+          <section className="roundHostMicrophones">
+            <div className="roundHostSectionHeading">
+              <span>КАНАЛЫ</span>
+              <span>
+                {isReady || isRunning ? round.mode : activeMicrophoneIndexes.length} АКТИВНО
+              </span>
+            </div>
+            <div className="roundHostMicrophoneList">
+              {Array.from({ length: round.mode }, (_, index) => {
+                const isRecording = recordingMicrophoneIndex === index;
+                const isConnected = isReady || isRunning || activeMicrophoneIndexes.includes(index);
+                return (
+                  <div
+                    className={`roundHostMicrophone${isRecording ? " roundHostMicrophoneRecording" : ""}`}
+                    key={index}
+                  >
+                    <span className="roundHostMicrophoneNumber">0{index + 1}</span>
+                    <span className="roundHostMicrophoneName">МИКРОФОН {index + 1}</span>
+                    <span className="roundHostMicrophoneStatus">
+                      <i aria-hidden="true" />
+                      {isRecording ? "ЗАПИСЬ" : isConnected ? "ПОДКЛЮЧЁН" : "ОЖИДАНИЕ"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="roundHostMessage" aria-live="polite">
+            <span className="roundHostSectionLabel">СОСТОЯНИЕ</span>
+            <p>{status}</p>
+          </section>
+
+          <section className="roundHostAction">
+            {!isRunning ? (
+              <button
+                type="button"
+                className="roundHostStart"
+                disabled={!isReady && !needsReprepare}
+                onClick={() => void (needsReprepare ? prepareMicrophones() : startRound())}
+              >
+                <span>{needsReprepare ? "ПОВТОРНОЕ ПОДКЛЮЧЕНИЕ УСТРОЙСТВ" : "ЗАПУСК ВИДЕО И ЗАПИСИ"}</span>
+                <strong>{needsReprepare ? "ПЕРЕПОДГОТОВИТЬ" : "НАЧАТЬ РАУНД"}</strong>
+                <i aria-hidden="true">→</i>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="roundHostStop"
+                disabled={isSavingRecordings}
+                onClick={finishRound}
+              >
+                <span>{isSavingRecordings ? "ОБРАБОТКА" : "ОСТАНОВКА ВИДЕО И ЗАПИСИ"}</span>
+                <strong>{isSavingRecordings ? "СОХРАНЯЕМ" : "ЗАВЕРШИТЬ РАУНД"}</strong>
+                <i aria-hidden="true">→</i>
+              </button>
+            )}
+          </section>
+        </aside>
+      </div>
     </main>
   );
 }

@@ -10,13 +10,40 @@ const assert = require("node:assert/strict");
 
     const apiResult = await hostWindow.evaluate(async () => {
       const apiType = typeof window.electronAPI.getAudienceDisplays;
+      const importApiType = typeof window.electronAPI.importContentPack;
+      const openMoreSongsType = typeof window.electronAPI.openMoreSongs;
+      const songs = await window.electronAPI.listSongs();
       const settings = await window.electronAPI.getAudienceDisplays();
       await window.electronAPI.setAudienceDisplay(settings.effectiveDisplayId);
-      return { apiType, settings };
+      return {
+        apiType,
+        importApiType,
+        openMoreSongsType,
+        bundledSongIds: songs
+          .filter((song) => song.source === "bundled")
+          .map((song) => song.contentId),
+        settings
+      };
     });
 
     assert.equal(apiResult.apiType, "function");
+    assert.equal(apiResult.importApiType, "function");
+    assert.equal(apiResult.openMoreSongsType, "function");
+    assert.ok(apiResult.bundledSongIds.length <= 3);
+    assert.ok(
+      apiResult.bundledSongIds.every((contentId) =>
+        ["free:solo-01", "free:solo-02", "free:duo-01"].includes(contentId)
+      )
+    );
     assert.ok(apiResult.settings.displays.length >= 1);
+    assert.equal(
+      await hostWindow.getByRole("button", { name: "Импортировать пакет" }).isVisible(),
+      true
+    );
+    assert.equal(
+      await hostWindow.getByRole("button", { name: "Больше песен" }).isVisible(),
+      true
+    );
 
     for (const display of apiResult.settings.displays) {
       assert.equal(typeof display.id, "number");

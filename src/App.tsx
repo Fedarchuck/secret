@@ -6,7 +6,7 @@ import GameFlow from "./GameFlow";
 import HomeScreen from "./HomeScreen";
 import MicrophoneSettings from "./MicrophoneSettings";
 import AudienceDisplaySettings from "./AudienceDisplaySettings";
-import settingsLogo from "../design/images/screen 1/logo 1.png";
+import settingsLogo from "../design/images/screen 1/logo hit.png";
 import settingsBrushBottom from "../design/images/screen 2/line 1 2.png";
 import settingsBrushLeft from "../design/images/screen 2/line 2 2.png";
 import settingsBrushRight from "../design/images/screen 2/line 3 2.png";
@@ -307,7 +307,7 @@ function SettingsScreen({ onBack }: { onBack: () => void }) {
           </button>
         </div>
         <div className="settingsTitleBlock">
-          <img className="settingsLogo" src={settingsLogo} alt="Подставное караоке" />
+          <img className="settingsLogo" src={settingsLogo} alt="Хитовое караоке" />
           <div>
             <span className="settingsKicker">МИКРОФОНЫ · ЗВУК</span>
             <h1>НАСТРОЙКИ</h1>
@@ -337,7 +337,6 @@ export default function App() {
         rounds={rounds}
         onChangeRounds={setRounds}
         onStartGame={() => {
-          void window.electronAPI.openAudienceWindow();
           setScreen("round");
         }}
         onBack={() => setScreen("menu")}

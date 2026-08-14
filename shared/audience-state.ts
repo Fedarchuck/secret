@@ -1,4 +1,4 @@
-export type AudienceScreen = "idle" | "intro" | "karaoke" | "review" | "final";
+export type AudienceScreen = "idle" | "intro" | "karaoke" | "review" | "final" | "reveal";
 
 export type AudienceState = {
   revision: number;

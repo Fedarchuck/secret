@@ -1,30 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import type {
+  GameMode as ContentGameMode,
+  LibrarySong,
+  SongSegment
+} from "../shared/content-pack";
 import logoImage from "../design/images/screen 1/logo 1.png";
 import builderBrushImage from "../design/images/screen 3/line 1 3.png";
 import "./game-builder.css";
 
-export type GameMode = 1 | 2 | 3;
-
-export type GameSong = {
-  id: string;
-  title: string;
-  artist: string;
-  modes: number[];
-  duration: number;
-  chorusStart?: number;
-  chorusEnd?: number;
-  segments: Record<string, GameSegment[]>;
-  folder: string;
-  hasKaraokeVideo: boolean;
-  karaokeVideoUrl: string | null;
-  hasCover: boolean;
-};
-
-export type GameSegment = {
-  microphone: number;
-  start: number;
-  end: number;
-};
+export type GameMode = ContentGameMode;
+export type GameSong = LibrarySong;
+export type GameSegment = SongSegment;
 
 export type GameRound = {
   id: string;
@@ -69,7 +55,7 @@ export default function GameBuilder({ rounds, onChangeRounds, onStartGame, onBac
       setStatus(
         localSongs.length
           ? `Доступно локальных песен: ${localSongs.length}.`
-          : "Локальных песен нет. Добавьте metadata.json в content/songs."
+          : "Песен пока нет. Заполните metadata и добавьте видео в content/free-pack/songs."
       );
     } catch (error) {
       setStatus(`Не удалось прочитать библиотеку: ${error instanceof Error ? error.message : "неизвестная ошибка"}`);
@@ -279,10 +265,10 @@ export default function GameBuilder({ rounds, onChangeRounds, onStartGame, onBac
                     {compatibleSongs.map((song) => (
                       <button
                         type="button"
-                        className={`songListItem ${draft.song?.id === song.id ? "selectedSong" : ""}`}
-                        key={song.id}
+                        className={`songListItem ${draft.song?.contentId === song.contentId ? "selectedSong" : ""}`}
+                        key={song.contentId}
                         onClick={() => setDraft((current) => (current ? { ...current, song } : current))}
-                        aria-pressed={draft.song?.id === song.id}
+                        aria-pressed={draft.song?.contentId === song.contentId}
                       >
                         <span className="songSelectionMark" aria-hidden="true" />
                         <span className="songText">

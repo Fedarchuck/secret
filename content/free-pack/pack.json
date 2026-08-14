@@ -1,0 +1,10 @@
+{
+  "packId": "free",
+  "name": "Бесплатные песни",
+  "version": "1.0.0",
+  "songs": [
+    "solo-01",
+    "solo-02",
+    "duo-01"
+  ]
+}

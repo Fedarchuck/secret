@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body,
+      video {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+      }
+      video {
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <video id="probe" muted playsinline preload="auto"></video>
+    <script>
+      const video = document.getElementById("probe");
+      const log = (event) => {
+        const quality = video.getVideoPlaybackQuality?.();
+        console.info("[karaoke:media] " + JSON.stringify({
+          event,
+          currentTime: video.currentTime,
+          duration: video.duration,
+          videoWidth: video.videoWidth,
+          videoHeight: video.videoHeight,
+          paused: video.paused,
+          readyState: video.readyState,
+          droppedVideoFrames: quality?.droppedVideoFrames ?? null,
+          totalVideoFrames: quality?.totalVideoFrames ?? null,
+          error: video.error ? { code: video.error.code, message: video.error.message } : null
+        }));
+      };
+      ["play", "playing", "pause", "waiting", "stalled", "ended", "error"].forEach((eventName) => {
+        video.addEventListener(eventName, () => log(eventName));
+      });
+    </script>
+  </body>
+</html>

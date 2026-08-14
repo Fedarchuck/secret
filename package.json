@@ -1,25 +1,45 @@
 {
   "name": "podstavnoe-karaoke",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "private": true,
-  "description": "Local audio proof of concept for Podstavnoe Karaoke",
+  "author": "PPT Fun Zone",
+  "homepage": "https://pptfunzone.ru/podstavnoyekaraoke",
+  "description": "Подставное караоке",
+  "copyright": "Copyright © 2026 PPT Fun Zone",
   "main": "dist-electron/electron/main.js",
   "scripts": {
     "dev:vite": "vite",
+    "clean:build": "node -e \"const fs=require('fs'); for (const p of ['dist','dist-electron']) fs.rmSync(p,{recursive:true,force:true});\"",
     "build:electron": "tsc -p tsconfig.electron.json",
+    "build-pack": "npm run build:electron && node scripts/build-pack.cjs",
     "dev:electron": "npm run build:electron && electron .",
     "dev:electron:watch": "nodemon --watch electron --watch shared --ext ts --delay 250ms --exec \"npm run dev:electron\"",
     "dev": "concurrently -k \"npm:dev:vite\" \"npm:dev:electron:watch\"",
-    "build": "npm run build:electron && vite build",
+    "build": "npm run clean:build && npm run build:electron && vite build",
+    "build-free-pack": "npm run build-pack -- content/free-pack --bundled",
+    "test:content": "npm run build:electron && node --test tests/content-pack.test.cjs tests/build-pack.test.cjs",
+    "test:content:e2e": "npm run build:electron && node tests/content-pack.e2e.cjs",
     "test:display": "npm run build:electron && node --test tests/display-settings.test.cjs",
+    "test:display:matrix": "npm run build:electron && electron tests/audience-display-matrix.integration.cjs",
+    "test:media": "npm run build:electron && node --test tests/media-protocol.test.cjs tests/microphone-devices.test.cjs",
+    "test:media:integration": "node tests/media-playback.integration.cjs",
     "test:display:integration": "electron tests/display-bounds.integration.cjs",
     "test:electron-api": "node tests/electron-api.integration.cjs",
+    "test:zoom": "npm run build:electron && node --test tests/host-zoom.test.cjs && node tests/host-zoom.integration.cjs",
+    "test:zoom:packaged": "node tests/host-zoom.integration.cjs packaged",
     "start": "electron .",
-    "dist": "npm run build && electron-builder --win"
+    "dist": "node scripts/license-to-rtf.cjs && npm run build && electron-builder --win",
+    "dist:dir": "npm run build && electron-builder --win --dir"
   },
   "build": {
-    "appId": "ru.podstavnoe-karaoke.app",
+    "appId": "ru.pptfunzone.podstavnoe-karaoke",
     "productName": "Подставное караоке",
+    "executableName": "PodstavnoeKaraoke",
+    "copyright": "Copyright © 2026 PPT Fun Zone",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
     "files": [
       "dist/**",
       "dist-electron/**",
@@ -27,32 +47,73 @@
     ],
     "extraResources": [
       {
-        "from": "content",
-        "to": "content"
+        "from": "content/free-pack",
+        "to": "content/free-pack",
+        "filter": [
+          "**/*",
+          "!README.md"
+        ]
+      },
+      {
+        "from": "design/icon.ico",
+        "to": "icon.ico"
       }
     ],
     "win": {
-      "target": "nsis"
+      "icon": "design/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Подставное караоке",
+      "uninstallDisplayName": "Подставное караоке",
+      "installerIcon": "design/icon.ico",
+      "uninstallerIcon": "design/icon.ico",
+      "installerLanguages": [
+        "ru_RU"
+      ],
+      "language": "1049",
+      "license": "build/license.rtf",
+      "include": "build/installer.nsh",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName} Setup ${version}.${ext}"
     }
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.0",
     "@fontsource-variable/sofia-sans-condensed": "^5.3.0",
-    "electron": "^43.3.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "yauzl": "^3.4.0"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
     "@vitejs/plugin-react": "^6.0.5",
     "concurrently": "^10.0.4",
+    "electron": "^43.3.0",
     "electron-builder": "^26.15.3",
+    "ffprobe-static": "^3.1.0",
     "nodemon": "^3.1.14",
     "playwright": "^1.62.1",
     "typescript": "^7.0.2",
     "vite": "^8.2.1",
-    "wait-on": "^9.1.0"
+    "wait-on": "^9.1.0",
+    "yazl": "^3.3.1"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "id": "solo-01",
+  "title": "Царица",
+  "artist": "Анна Асти",
+  "modes": [1],
+  "duration": 215,
+  "chorusStart": 42,
+  "chorusEnd": 77,
+  "segments": {
+    "1": [
+      { "microphone": 1, "start": 0, "end": 215 }
+    ]
+  }
+}

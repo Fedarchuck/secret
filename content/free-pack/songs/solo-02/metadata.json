@@ -1,0 +1,14 @@
+{
+  "id": "solo-02",
+  "title": "Моя игра",
+  "artist": "Баста",
+  "modes": [1],
+  "duration": 245,
+  "chorusStart": 87,
+  "chorusEnd": 109,
+  "segments": {
+    "1": [
+      { "microphone": 1, "start": 0, "end": 245 }
+    ]
+  }
+}

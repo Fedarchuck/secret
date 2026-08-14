@@ -1,0 +1,13 @@
+{
+  "id": "duo-01",
+  "title": "Батарейка",
+  "artist": "Жуки",
+  "modes": [2],
+  "duration": 214,
+  "segments": {
+    "2": [
+      { "microphone": 1, "start": 0, "end": 92 },
+      { "microphone": 2, "start": 92, "end": 214 }
+    ]
+  }
+}

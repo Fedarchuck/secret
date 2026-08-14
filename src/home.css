@@ -199,6 +199,63 @@
   font-weight: 500;
 }
 
+.homePackActions {
+  position: absolute;
+  z-index: 10;
+  top: 36px;
+  right: 36px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.home .homePackButton {
+  min-height: 48px;
+  margin: 0;
+  padding: 11px 22px;
+  color: #2e1940;
+  font-family: "Montserrat Home", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: #ede5d1;
+  border: 2px solid #2e1940;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.home .homePackButton:hover:not(:disabled) {
+  color: #ede5d1;
+  background: #2e1940;
+  border-color: #ede5d1;
+  transform: none;
+}
+
+.home .homePackButton:active:not(:disabled) {
+  transform: none;
+  opacity: 0.82;
+}
+
+.home .homePackButton:focus-visible {
+  outline: 5px solid rgb(237 229 209 / 45%);
+  outline-offset: 6px;
+}
+
+.home .homePackButtonMore {
+  color: #ede5d1;
+  background: #2e1940;
+  border-color: #ede5d1;
+}
+
+.home .homePackButtonMore:hover:not(:disabled) {
+  color: #2e1940;
+  background: #ede5d1;
+  border-color: #2e1940;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .homeMicrophone {
     transition: none;

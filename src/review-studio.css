@@ -1,0 +1,894 @@
+.reviewStudio {
+  --review-plum: #1d1228;
+  --review-paper: #ede5d1;
+  --review-muted: #756e68;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+  padding: 18px clamp(28px, 4vw, 72px) clamp(28px, 4vh, 52px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--review-plum);
+  font-family: "Montserrat Home", sans-serif;
+  background: var(--review-paper);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.reviewStudio section {
+  margin: 0;
+}
+
+.reviewStudioBrush {
+  position: fixed;
+  z-index: 0;
+  right: -68px;
+  bottom: -168px;
+  width: 330px;
+  max-width: none;
+  pointer-events: none;
+  filter: brightness(0) saturate(100%);
+  opacity: .05;
+}
+
+.reviewStudioHeader,
+.reviewStudioIntro,
+.reviewStudioWorkspace,
+.reviewStudioEmpty {
+  position: relative;
+  z-index: 1;
+  width: min(1540px, 100%);
+  margin-inline: auto;
+}
+
+.reviewStudioHeader {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 54px;
+}
+
+.reviewStudioLogo {
+  display: block;
+  width: 174px;
+  height: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.reviewStudioHeaderRule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 9px 0 8px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .13em;
+  border: solid var(--review-plum);
+  border-width: 1px 0;
+}
+
+.reviewStudioActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 22px;
+  margin-left: 34px;
+}
+
+.reviewStudio .reviewStudioReveal {
+  min-height: 0;
+  padding: 9px 16px 8px;
+  color: var(--review-paper);
+  font-family: "Dudka", serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -.01em;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--review-plum);
+  border: 1px solid var(--review-plum);
+  border-radius: 0;
+}
+
+.reviewStudio .reviewStudioReveal:hover:not(:disabled) {
+  color: var(--review-plum);
+  background: transparent;
+}
+
+.reviewStudio .reviewStudioReveal.isActive {
+  color: var(--review-paper);
+  background: var(--review-plum);
+  opacity: .72;
+}
+
+.reviewStudio .reviewStudioNewGame {
+  min-height: 0;
+  padding: 8px 0;
+  color: var(--review-plum);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.reviewStudioNewGame span {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 14px;
+  transition: transform 160ms ease;
+}
+
+.reviewStudio .reviewStudioNewGame:hover:not(:disabled) {
+  color: var(--review-plum);
+  background: transparent;
+  border-color: transparent;
+  opacity: .62;
+}
+
+.reviewStudioNewGame:hover span {
+  transform: translateX(4px);
+}
+
+.reviewStudioIntro {
+  display: grid;
+  grid-template-columns: clamp(104px, 10vw, 172px) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(20px, 3vw, 48px);
+  min-height: clamp(132px, 19vh, 205px);
+  padding: 22px 0 18px;
+  border-bottom: 2px solid var(--review-plum);
+}
+
+.reviewStudioNumber {
+  margin-bottom: -12px;
+  font-family: "Dudka", serif;
+  font-size: clamp(112px, 11vw, 185px);
+  font-weight: 400;
+  letter-spacing: -.06em;
+  line-height: .78;
+}
+
+.reviewStudioTitleBlock {
+  min-width: 0;
+}
+
+.reviewStudioKicker {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .15em;
+}
+
+.reviewStudioTitleBlock h1 {
+  max-width: 930px;
+  margin: 9px 0 0;
+  overflow: hidden;
+  color: var(--review-plum);
+  font-family: "Dudka", serif;
+  font-size: clamp(52px, 6vw, 104px);
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: .88;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reviewStudioTitleBlock p {
+  margin: 8px 0 0;
+  color: var(--review-muted);
+  font-size: clamp(11px, 1vw, 15px);
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+.reviewStudioState {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 3px;
+  padding: 8px 0;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  border: solid rgb(29 18 40 / 48%);
+  border-width: 1px 0;
+}
+
+.reviewStudioState i {
+  width: 7px;
+  height: 7px;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.reviewStudioState.isPlaying i {
+  background: currentColor;
+  box-shadow: 0 0 0 4px rgb(29 18 40 / 10%);
+}
+
+.reviewStudioWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(290px, .64fr);
+  gap: clamp(34px, 5vw, 78px);
+  padding-top: clamp(20px, 3vh, 34px);
+}
+
+.reviewStudioStage {
+  min-width: 0;
+}
+
+.reviewStudioStageHeading,
+.reviewStudioArchiveHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 9px;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  border-bottom: 2px solid var(--review-plum);
+}
+
+.reviewStudioStageHeading span:last-child,
+.reviewStudioArchiveHeading span:last-child {
+  color: var(--review-muted);
+}
+
+.reviewStudioModes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(210px, .78fr);
+  min-height: 122px;
+  border-bottom: 1px solid rgb(29 18 40 / 54%);
+}
+
+.reviewStudio .reviewStudioModes button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) 16px;
+  column-gap: 12px;
+  min-height: 122px;
+  padding: 15px 18px 14px 0;
+  color: var(--review-plum);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid rgb(29 18 40 / 36%);
+  border-radius: 0;
+}
+
+.reviewStudio .reviewStudioModes button + button {
+  padding-left: 22px;
+  border-right: 0;
+}
+
+.reviewStudioModes button > span {
+  align-self: start;
+  color: var(--review-muted);
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: .15em;
+}
+
+.reviewStudioModes button strong {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  min-width: 0;
+  font-family: "Dudka", serif;
+  font-size: clamp(31px, 3.25vw, 52px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: .88;
+}
+
+.reviewStudioModes button > i {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  font-family: "Montserrat Home", sans-serif;
+  font-size: 25px;
+  font-style: normal;
+  transition: transform 160ms ease;
+}
+
+.reviewStudioModes button small {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  color: var(--review-muted);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.reviewStudio .reviewStudioModes button:hover:not(:disabled) {
+  color: var(--review-plum);
+  background: rgb(29 18 40 / 4%);
+  border-color: var(--review-plum);
+}
+
+.reviewStudioModes button:hover i {
+  transform: translateX(5px);
+}
+
+.reviewStudio .reviewStudioModes button.isActive {
+  color: var(--review-paper);
+  background: var(--review-plum);
+  border-color: var(--review-plum);
+}
+
+.reviewStudio .reviewStudioModes button.isActive > span,
+.reviewStudio .reviewStudioModes button.isActive small {
+  color: rgb(237 229 209 / 62%);
+}
+
+.reviewStudio .reviewStudioModes .reviewStudioChorus {
+  border-top: 9px solid var(--review-plum);
+}
+
+.reviewStudioModes .reviewStudioChorus strong {
+  font-size: clamp(31px, 2.9vw, 47px);
+  white-space: nowrap;
+}
+
+.reviewStudioTransport {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 92px;
+  border-bottom: 2px solid var(--review-plum);
+}
+
+.reviewStudio .reviewStudioPlay {
+  display: grid;
+  width: 86px;
+  min-height: 92px;
+  padding: 0;
+  place-items: center;
+  color: var(--review-plum);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid rgb(29 18 40 / 38%);
+  border-radius: 0;
+}
+
+.reviewStudioPlay span {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  font-family: "Montserrat Home", sans-serif;
+  font-size: 22px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.reviewStudio .reviewStudioPlay:hover:not(:disabled) {
+  color: var(--review-paper);
+  background: var(--review-plum);
+  border-color: var(--review-plum);
+}
+
+.reviewStudio .reviewStudioPlay:disabled {
+  color: rgb(29 18 40 / 25%);
+  cursor: default;
+  opacity: 1;
+}
+
+.reviewStudioTimeline {
+  align-self: center;
+  min-width: 0;
+  padding-left: 20px;
+}
+
+.reviewStudioTimelineMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.reviewStudioTimelineMeta > span {
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: .14em;
+}
+
+.reviewStudioTimelineMeta strong {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewStudioTimelineMeta strong i {
+  margin: 0 7px;
+  color: var(--review-muted);
+  font-style: normal;
+}
+
+.reviewStudioProgress {
+  position: relative;
+  height: 10px;
+  margin-top: 9px;
+  border: 1px solid var(--review-plum);
+}
+
+.reviewStudioProgress.isSeekable {
+  cursor: pointer;
+}
+
+.reviewStudioProgress.isSeekable:hover {
+  box-shadow: 0 0 0 2px rgb(29 18 40 / 14%);
+}
+
+.reviewStudioProgress:focus-visible {
+  outline: 2px solid var(--review-plum);
+  outline-offset: 3px;
+}
+
+.reviewStudioProgress > span {
+  position: relative;
+  z-index: 2;
+  display: block;
+  height: 100%;
+  background: var(--review-plum);
+  transition: width 120ms linear;
+}
+
+.reviewStudioChorusMark {
+  position: absolute;
+  top: -5px;
+  z-index: 1;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 4px,
+    rgb(29 18 40 / 34%) 4px 5px
+  );
+  border: solid var(--review-plum);
+  border-width: 1px 0;
+}
+
+.reviewStudioFlow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviewStudioFlow li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  border-bottom: 1px solid rgb(29 18 40 / 38%);
+}
+
+.reviewStudioFlow li::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 45px;
+  width: 1px;
+  content: "";
+  background: rgb(29 18 40 / 32%);
+}
+
+.reviewStudioFlowIndex {
+  color: var(--review-muted);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+}
+
+.reviewStudioFlowDot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  justify-self: center;
+  background: var(--review-paper);
+  border: 1px solid var(--review-plum);
+  border-radius: 50%;
+}
+
+.reviewStudioFlowName {
+  min-width: 0;
+}
+
+.reviewStudioFlowName small,
+.reviewStudioFlowName strong {
+  display: block;
+}
+
+.reviewStudioFlowName small {
+  margin-bottom: 4px;
+  color: var(--review-muted);
+  font-size: 6px;
+  letter-spacing: .14em;
+}
+
+.reviewStudioFlowName strong {
+  font-family: "Dudka", serif;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: .9;
+}
+
+.reviewStudioFlowTime {
+  color: var(--review-muted);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewStudioFlow li.isCurrent {
+  padding-inline: 12px;
+  color: var(--review-paper);
+  background: var(--review-plum);
+}
+
+.reviewStudioFlow li.isCurrent::before {
+  left: 57px;
+  background: rgb(237 229 209 / 36%);
+}
+
+.reviewStudioFlow li.isCurrent .reviewStudioFlowDot {
+  background: var(--review-paper);
+  border-color: var(--review-paper);
+  box-shadow: 0 0 0 4px rgb(237 229 209 / 15%);
+}
+
+.reviewStudioFlow li.isCurrent .reviewStudioFlowIndex,
+.reviewStudioFlow li.isCurrent .reviewStudioFlowName small,
+.reviewStudioFlow li.isCurrent .reviewStudioFlowTime {
+  color: rgb(237 229 209 / 62%);
+}
+
+.reviewStudioFlow li.isPast .reviewStudioFlowDot {
+  background: var(--review-plum);
+}
+
+.reviewStudioFlow audio {
+  display: none;
+}
+
+.reviewStudioArchive {
+  min-width: 0;
+}
+
+.reviewStudioArchive nav {
+  display: grid;
+}
+
+.reviewStudio .reviewStudioArchive nav button {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 61px;
+  padding: 9px 0;
+  color: var(--review-plum);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(29 18 40 / 42%);
+  border-radius: 0;
+}
+
+.reviewStudioArchive nav button > span {
+  font-family: "Dudka", serif;
+  font-size: 25px;
+}
+
+.reviewStudioArchive nav button strong {
+  overflow: hidden;
+  font-family: "Dudka", serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reviewStudioArchive nav button small {
+  color: var(--review-muted);
+  font-size: 6px;
+  letter-spacing: .12em;
+}
+
+.reviewStudioArchive nav button i {
+  font-size: 15px;
+  font-style: normal;
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.reviewStudio .reviewStudioArchive nav button:hover:not(:disabled) {
+  color: var(--review-plum);
+  padding-inline: 8px;
+  background: rgb(29 18 40 / 4%);
+  border-color: var(--review-plum);
+}
+
+.reviewStudioArchive nav button.isActive {
+  border-bottom-width: 2px;
+}
+
+.reviewStudioArchive nav button.isActive i {
+  opacity: 1;
+  transform: none;
+}
+
+.reviewStudioArchiveNote {
+  margin-top: clamp(28px, 6vh, 72px);
+  padding: 14px 0;
+  border: solid rgb(29 18 40 / 42%);
+  border-width: 1px 0;
+}
+
+.reviewStudioArchiveNote span {
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: .14em;
+}
+
+.reviewStudioArchiveNote p {
+  max-width: 290px;
+  margin: 9px 0 0;
+  color: var(--review-muted);
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+.reviewStudioEmpty {
+  padding-top: clamp(80px, 15vh, 180px);
+  border-bottom: 2px solid var(--review-plum);
+}
+
+.reviewStudioEmpty > span {
+  font-size: 9px;
+  letter-spacing: .15em;
+}
+
+.reviewStudioEmpty h1 {
+  margin: 15px 0 0;
+  color: var(--review-plum);
+  font-family: "Dudka", serif;
+  font-size: clamp(64px, 9vw, 140px);
+  font-weight: 400;
+  letter-spacing: -.04em;
+  line-height: .82;
+}
+
+.reviewStudioEmpty p {
+  margin: 20px 0 28px;
+  color: var(--review-muted);
+  font-size: 10px;
+}
+
+.reviewStudio button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-height: 760px) and (min-width: 981px) {
+  .reviewStudio {
+    padding-top: 10px;
+    padding-bottom: 20px;
+  }
+
+  .reviewStudioHeader {
+    grid-template-columns: 150px minmax(0, 1fr) auto;
+    min-height: 42px;
+  }
+
+  .reviewStudioLogo {
+    width: 134px;
+  }
+
+  .reviewStudioIntro {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 24px;
+    min-height: 108px;
+    padding: 13px 0 12px;
+  }
+
+  .reviewStudioNumber {
+    margin-bottom: -7px;
+    font-size: 96px;
+  }
+
+  .reviewStudioTitleBlock h1 {
+    margin-top: 5px;
+    font-size: clamp(47px, 5.5vw, 66px);
+  }
+
+  .reviewStudioWorkspace {
+    gap: 40px;
+    padding-top: 14px;
+  }
+
+  .reviewStudioModes,
+  .reviewStudio .reviewStudioModes button {
+    min-height: 96px;
+  }
+
+  .reviewStudioTransport,
+  .reviewStudio .reviewStudioPlay {
+    min-height: 78px;
+  }
+
+  .reviewStudioFlow li {
+    min-height: 53px;
+  }
+
+  .reviewStudioArchive nav button {
+    min-height: 48px;
+  }
+
+  .reviewStudioArchiveNote {
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 980px) {
+  .reviewStudioHeader {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+
+  .reviewStudioLogo {
+    width: 118px;
+  }
+
+  .reviewStudioActions {
+    grid-column: 2;
+    justify-self: end;
+    margin: 8px 0 0;
+  }
+
+  .reviewStudioIntro {
+    grid-template-columns: 95px minmax(0, 1fr);
+  }
+
+  .reviewStudioState {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .reviewStudioWorkspace {
+    grid-template-columns: 1fr;
+  }
+
+  .reviewStudioArchive {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, .55fr);
+    gap: 0 28px;
+  }
+
+  .reviewStudioArchiveHeading {
+    grid-column: 1 / -1;
+  }
+
+  .reviewStudioArchiveNote {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 620px) {
+  .reviewStudio {
+    padding: 12px 18px 30px;
+  }
+
+  .reviewStudioHeader {
+    grid-template-columns: 1fr auto;
+  }
+
+  .reviewStudioLogo {
+    width: 104px;
+    height: 54px;
+  }
+
+  .reviewStudioHeaderRule {
+    display: none;
+  }
+
+  .reviewStudioActions {
+    grid-column: auto;
+    margin: 0;
+  }
+
+  .reviewStudioIntro {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 14px;
+    min-height: 120px;
+  }
+
+  .reviewStudioNumber {
+    font-size: 82px;
+  }
+
+  .reviewStudioTitleBlock h1 {
+    font-size: clamp(42px, 14vw, 66px);
+  }
+
+  .reviewStudioState {
+    grid-column: 1 / -1;
+  }
+
+  .reviewStudioModes {
+    grid-template-columns: 1fr;
+  }
+
+  .reviewStudio .reviewStudioModes button,
+  .reviewStudio .reviewStudioModes button + button {
+    min-height: 102px;
+    padding: 14px 12px;
+    border-right: 0;
+    border-bottom: 1px solid rgb(29 18 40 / 38%);
+  }
+
+  .reviewStudioTransport {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+
+  .reviewStudio .reviewStudioPlay {
+    width: 66px;
+  }
+
+  .reviewStudioTimeline {
+    padding-left: 12px;
+  }
+
+  .reviewStudioTimelineMeta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .reviewStudioFlow li {
+    grid-template-columns: 28px 16px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .reviewStudioFlow li::before {
+    left: 35px;
+  }
+
+  .reviewStudioFlow li.isCurrent::before {
+    left: 47px;
+  }
+
+  .reviewStudioFlowTime {
+    display: none;
+  }
+
+  .reviewStudioArchive {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviewStudio * {
+    transition: none !important;
+  }
+}

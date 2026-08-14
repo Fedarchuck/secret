@@ -40,7 +40,7 @@ export default function LocalLibraryTest({ onBack, selectedSong, onChooseSong }:
       setStatus(
         localSongs.length
           ? `Найдено локальных песен: ${localSongs.length}.`
-          : "Песни не найдены. Проверьте папку content/songs."
+          : "Песни не найдены. Проверьте content/free-pack и импортированные пакеты."
       );
     } catch (error) {
       setStatus(`Не удалось прочитать локальный каталог: ${error instanceof Error ? error.message : "неизвестная ошибка"}`);
@@ -73,7 +73,7 @@ export default function LocalLibraryTest({ onBack, selectedSong, onChooseSong }:
       </nav>
       <main>
         <h1>Локальная библиотека песен</h1>
-        <p className="subtitle">Данные читаются только из локальной папки content/songs.</p>
+        <p className="subtitle">Встроенный Free Pack и импортированные пакеты собраны в одной библиотеке.</p>
 
         <section>
           <span className="label">Фильтр по режиму</span>
@@ -101,8 +101,8 @@ export default function LocalLibraryTest({ onBack, selectedSong, onChooseSong }:
           {filteredSongs.map((song) => (
             <button
               type="button"
-              className={`songListItem ${detailsSong?.id === song.id ? "selectedSong" : ""}`}
-              key={song.id}
+              className={`songListItem ${detailsSong?.contentId === song.contentId ? "selectedSong" : ""}`}
+              key={song.contentId}
               onClick={() => setDetailsSong(song)}
             >
               <strong>{song.title}</strong>
